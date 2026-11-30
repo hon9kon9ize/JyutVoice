@@ -20,7 +20,7 @@ This repository is the **inference code** (command line, HTTP API, web playgroun
 
 ## Demo
 
-[5e50692a-8f22-4fc4-b377-dfd71193c2c6.mp3](https://github.com/user-attachments/files/35645643/5e50692a-8f22-4fc4-b377-dfd71193c2c6.mp3)
+https://github.com/user-attachments/assets/8cc2d369-ea32-4aff-b00c-ee1874c13639
 
 **[Demo page](https://hon9kon9ize.com/JyutVoice/):** audio samples of voice cloning, Jyutping and pauses in SSML, code mixing and storytelling.
 
