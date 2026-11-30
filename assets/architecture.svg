@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 822" width="1040" height="822" role="img" aria-labelledby="title desc">
+<title id="title">JyutVoice architecture</title>
+<desc id="desc">Text passes through a rule-based front end into a 12.9 million parameter acoustic model (text encoder, duration sampler, ProsodyCFM) whose features drive CosyVoice 2's frozen flow decoder and HiFT vocoder. A speaker vector from the reference clip conditions the acoustic model and the decoder.</desc>
+<style>text{font-family:'Inter','Segoe UI',Roboto,'Noto Sans','Noto Sans CJK HK','PingFang HK',Arial,sans-serif;fill:#1f2933}
+.t{font-weight:700;text-anchor:middle}.s{font-size:12.5px;text-anchor:middle;fill:#46525e}.g{font-size:13.5px;font-weight:700}.n{font-size:12.5px;fill:#46525e}.p{font-size:13px;fill:#46525e}
+.g{fill:inherit}</style>
+<defs>
+<marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37414a"/></marker>
+<marker id="spk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a3fb5"/></marker>
+</defs>
+<rect width="1040" height="822" fill="#ffffff"/>
+<rect x="40" y="16" width="720" height="54" rx="10" fill="#ffffff" stroke="#37414a" stroke-width="1.8"/>
+<text x="400.0" y="39.5" class="t" font-size="15">Input text</text>
+<text x="400.0" y="58.5" class="s">Cantonese and English  ·  SSML  ·  typed Jyutping</text>
+<rect x="820" y="16" width="190" height="54" rx="10" fill="#ffffff" stroke="#37414a" stroke-width="1.8"/>
+<text x="915.0" y="39.5" class="t" font-size="15">Reference clip</text>
+<text x="915.0" y="58.5" class="s">3–10 s of the voice</text>
+<rect x="40" y="100" width="720" height="140" rx="16" fill="#fffbf0" stroke="#a87400" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="56" y="124" class="g" style="fill:#a87400">Text front end · rules and dictionaries, no trained acoustic weights</text>
+<rect x="56" y="136" width="140" height="82" rx="10" fill="#fff5dc" stroke="#c78c00" stroke-width="1.8"/>
+<text x="126.0" y="165.0" class="t" font-size="15">SSML</text>
+<text x="126.0" y="184.0" class="s">&lt;break&gt; &lt;phoneme&gt;</text>
+<text x="126.0" y="201.0" class="s">&lt;prosody&gt; &lt;say-as&gt;</text>
+<rect x="218" y="136" width="172" height="82" rx="10" fill="#fff5dc" stroke="#c78c00" stroke-width="1.8"/>
+<text x="304.0" y="165.0" class="t" font-size="15">Normalise</text>
+<text x="304.0" y="184.0" class="s">numbers, dates, money</text>
+<text x="304.0" y="201.0" class="s">(WeTextProcessing)</text>
+<rect x="412" y="136" width="100" height="82" rx="10" fill="#fff5dc" stroke="#c78c00" stroke-width="1.8"/>
+<text x="462.0" y="165.0" class="t" font-size="15">Segment</text>
+<text x="462.0" y="184.0" class="s">words</text>
+<text x="462.0" y="201.0" class="s">(pydips)</text>
+<rect x="534" y="136" width="210" height="82" rx="10" fill="#fff5dc" stroke="#c78c00" stroke-width="1.8"/>
+<text x="639.0" y="165.0" class="t" font-size="15">Pronounce</text>
+<text x="639.0" y="184.0" class="s">Jyutping + colloquial rules</text>
+<text x="639.0" y="201.0" class="s">English: ARPAbet phones</text>
+<path d="M196 177 H218" fill="none" stroke="#37414a" stroke-width="2" marker-end="url(#ink)"/>
+<path d="M390 177 H412" fill="none" stroke="#37414a" stroke-width="2" marker-end="url(#ink)"/>
+<path d="M512 177 H534" fill="none" stroke="#37414a" stroke-width="2" marker-end="url(#ink)"/>
+<path d="M400 70 V98" fill="none" stroke="#37414a" stroke-width="2" marker-end="url(#ink)"/>
+<rect x="820" y="136" width="190" height="82" rx="10" fill="#ffffff" stroke="#5f6f80" stroke-width="1.8"/>
+<text x="915.0" y="165.0" class="t" font-size="15">CAM++</text>
+<text x="915.0" y="184.0" class="s">speaker model</text>
+<text x="915.0" y="201.0" class="s">6.9 M · from CosyVoice 2</text>
+<path d="M915 70 V134" fill="none" stroke="#37414a" stroke-width="2" marker-end="url(#ink)"/>
+<rect x="40" y="278" width="720" height="212" rx="16" fill="#fdf0f0" stroke="#c8202a" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="56" y="302" class="g" style="fill:#c8202a">JyutVoice acoustic model · 12.9 M parameters · trained · non-autoregressive</text>
+<rect x="56" y="342" width="190" height="100" rx="10" fill="#ffffff" stroke="#c8202a" stroke-width="1.8"/>
+<text x="151.0" y="380.0" class="t" font-size="15">Text encoder</text>
+<text x="151.0" y="399.0" class="s">6.9 M</text>
+<text x="151.0" y="416.0" class="s">one vector per token</text>
+<rect x="305" y="342" width="190" height="100" rx="10" fill="#ffffff" stroke="#c8202a" stroke-width="1.8"/>
+<text x="400.0" y="380.0" class="t" font-size="15">Duration sampler</text>
+<text x="400.0" y="399.0" class="s">2.4 M · flow matching</text>
+<text x="400.0" y="416.0" class="s">frames for every token</text>
+<rect x="554" y="342" width="190" height="100" rx="10" fill="#ffffff" stroke="#c8202a" stroke-width="1.8"/>
+<text x="649.0" y="380.0" class="t" font-size="15">ProsodyCFM</text>
+<text x="649.0" y="399.0" class="s">3.6 M · flow matching</text>
+<text x="649.0" y="416.0" class="s">frame-level prosody</text>
+<path d="M246 392 H303" fill="none" stroke="#37414a" stroke-width="2" marker-end="url(#ink)"/>
+<path d="M495 392 H552" fill="none" stroke="#37414a" stroke-width="2" marker-end="url(#ink)"/>
+<text x="400" y="471" class="n" text-anchor="middle">tokens are stretched to their frames (50 per second) before ProsodyCFM</text>
+<path d="M641 218 V250 H151 V340" fill="none" stroke="#37414a" stroke-width="2" marker-end="url(#ink)"/>
+<text x="396" y="266" class="n" text-anchor="middle">tokens: phones, tones, word and syllable positions, language</text>
+<path d="M915 218 V322 H649 V340" fill="none" stroke="#6a3fb5" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#spk)"/>
+<path d="M649 322 H212" fill="none" stroke="#6a3fb5" stroke-width="2" stroke-dasharray="7 4"/>
+<path d="M400 322 V340" fill="none" stroke="#6a3fb5" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#spk)"/>
+<path d="M212 322 V340" fill="none" stroke="#6a3fb5" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#spk)"/>
+<text x="925" y="262" class="p" text-anchor="start">speaker vector</text>
+<text x="925" y="280" class="p" text-anchor="start">(192-d)</text>
+<rect x="40" y="542" width="970" height="132" rx="16" fill="#eef2f6" stroke="#4b5b6c" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="56" y="566" class="g" style="fill:#4b5b6c"></text>
+<text x="994" y="566" class="g" style="fill:#4b5b6c" text-anchor="end">CosyVoice 2 · frozen and unchanged</text>
+<rect x="56" y="577" width="250" height="80" rx="10" fill="#ffffff" stroke="#5f6f80" stroke-width="1.8"/>
+<text x="181.0" y="605.0" class="t" font-size="15">Flow-matching decoder</text>
+<text x="181.0" y="624.0" class="s">71 M · 10 steps</text>
+<text x="181.0" y="641.0" class="s">no speech prompt</text>
+<rect x="450" y="577" width="220" height="80" rx="10" fill="#ffffff" stroke="#5f6f80" stroke-width="1.8"/>
+<text x="560.0" y="613.5" class="t" font-size="15">HiFT vocoder</text>
+<text x="560.0" y="632.5" class="s">21 M</text>
+<rect x="790" y="577" width="204" height="80" rx="10" fill="#ffffff" stroke="#37414a" stroke-width="1.8"/>
+<text x="892.0" y="622.0" class="t" font-size="15">24 kHz audio</text>
+<path d="M649 442 V513 H112 V575" fill="none" stroke="#37414a" stroke-width="2" marker-end="url(#ink)"/>
+<text x="396" y="507" class="n" text-anchor="middle">80-dimensional decoder features, 50 per second</text>
+<path d="M306 617 H448" fill="none" stroke="#37414a" stroke-width="2" marker-end="url(#ink)"/>
+<text x="378" y="606" class="n" text-anchor="middle">mel spectrogram</text>
+<path d="M670 617 H788" fill="none" stroke="#37414a" stroke-width="2" marker-end="url(#ink)"/>
+<text x="730" y="606" class="n" text-anchor="middle">waveform</text>
+<path d="M915 322 V528 H270 V575" fill="none" stroke="#6a3fb5" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#spk)"/>
+<rect x="40" y="696" width="970" height="40" rx="10" fill="#f4f6f8" stroke="#9aa6b2" stroke-width="1.8"/>
+<text x="525.0" y="721.0" class="t" font-size="14">Server: &lt;break&gt; silences between pieces · rate and volume · edge clean-up and loudness · streaming</text>
+<path d="M892 657 V694" fill="none" stroke="#37414a" stroke-width="2" marker-end="url(#ink)"/>
+<rect x="40" y="760" width="18" height="18" rx="4" fill="#fdf0f0" stroke="#c8202a" stroke-width="1.8"/>
+<text x="66" y="774" class="p" text-anchor="start">trained for JyutVoice</text>
+<rect x="280" y="760" width="18" height="18" rx="4" fill="#eef2f6" stroke="#5f6f80" stroke-width="1.8"/>
+<text x="306" y="774" class="p" text-anchor="start">frozen, from CosyVoice 2</text>
+<rect x="520" y="760" width="18" height="18" rx="4" fill="#fff5dc" stroke="#c78c00" stroke-width="1.8"/>
+<text x="546" y="774" class="p" text-anchor="start">rules</text>
+<path d="M760 769 H806" stroke="#6a3fb5" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="814" y="774" class="p" text-anchor="start">speaker vector</text>
+<text x="40" y="808" class="p" text-anchor="start">CosyVoice 2 on its own writes speech tokens one at a time with an autoregressive language model before its decoder; JyutVoice predicts the decoder&#x27;s features directly.</text>
+</svg>
