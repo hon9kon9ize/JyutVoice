@@ -1,0 +1,63 @@
+JyutVoice
+Copyright 2026 hon9kon9ize
+
+The source code of this repository is licensed under the Apache License, Version 2.0 (see LICENSE). The model weights are licensed separately (see the model card,
+https://huggingface.co/hon9kon9ize/JyutVoice): the weights trained for JyutVoice are for research use only (for other purposes contact joseph.cheng@hon9kon9ize.com);
+the CosyVoice2 parts are Apache-2.0.
+
+This product includes or is derived from the following third-party work.
+
+CosyVoice / CosyVoice2 (Alibaba Inc / FunAudioLLM), Apache License 2.0, https://github.com/FunAudioLLM/CosyVoice
+  The flow-matching decoder (jyutvoice/flow), the HiFT vocoder (jyutvoice/hifigan), the conformer / attention modules (jyutvoice/transformer) and the mask helpers
+  (jyutvoice/utils/common.py, jyutvoice/utils/mask.py) are derived from CosyVoice's code, and keep its source headers where they had them. The weights flow_decoder,
+  hift and campplus.onnx that this project loads are the unmodified files of FunAudioLLM/CosyVoice2-0.5B (https://huggingface.co/FunAudioLLM/CosyVoice2-0.5B,
+  Apache-2.0); flow_decoder holds the `decoder.*` and `spk_embed_affine_layer.*` tensors of its flow.pt, and hift is its hift.pt, both stored as safetensors.
+  campplus.onnx is the CAM++ speaker-embedding model that CosyVoice2 distributes (3D-Speaker, Alibaba, Apache-2.0). flow_decoder_estimator.onnx, flow_spk_affine.onnx
+  and hift.onnx are the same flow decoder and vocoder weights converted to ONNX by scripts/export_onnx.py.
+
+WeNet (Mobvoi Inc), Apache License 2.0, https://github.com/wenet-e2e/wenet
+ESPnet (Shigeki Karita, Johns Hopkins University and others), Apache License 2.0, https://github.com/espnet/espnet
+  Parts of jyutvoice/transformer and jyutvoice/utils (see the headers of those files), by way of CosyVoice.
+
+Matcha-TTS (Shivam Mehta), MIT License, https://github.com/shivammehta25/Matcha-TTS
+  The 1-D U-Net / transformer estimator of the flow decoder follows Matcha-TTS, by way of CosyVoice.
+
+DeBERTa-v3 tokenizer (Microsoft), MIT License, https://huggingface.co/microsoft/deberta-v3-large
+  jyutvoice/text/english/deberta-v3-large/ holds spm.model and tokenizer_config.json of microsoft/deberta-v3-large, used to split English words for g2p.
+
+CMU Pronouncing Dictionary (Carnegie Mellon University), BSD-style licence, http://www.speech.cs.cmu.edu/cgi-bin/cmudict
+  Its copyright notice and licence are at the top of jyutvoice/text/english/cmudict.rep.
+g2p_en (Kyubyong Park, Apache License 2.0), https://github.com/Kyubyong/g2p
+GPT-SoVITS (RVC-Boss), MIT License, https://github.com/RVC-Boss/GPT-SoVITS
+  In jyutvoice/text/english/, cmudict.rep, cmudict-fast.rep, engdict_cache.pickle and namedict_cache.pickle are the unmodified files of GPT-SoVITS; engdict-hot.rep
+  is its file of the same name with pronunciations of brand and tech names added. The English g2p code follows the structure of that of GPT-SoVITS / MeloTTS (MIT).
+  The licence of those files:
+
+    MIT License
+
+    Copyright (c) 2024 RVC-Boss
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+Mozilla Common Voice (Cantonese), CC0 1.0, https://commonvoice.mozilla.org
+  The four clips in playground/voices/ are CC0 recordings from the Cantonese Common Voice corpus (clip ids in playground/voices/voices.json).
+
+Run-time dependencies that are installed, not redistributed here (see api/requirements.txt): pydips (MIT) and its segmentation model, ToJyutping (BSD-2-Clause),
+pycantonese (MIT), pypinyin (MIT), g2p_en (Apache-2.0), WeTextProcessing (Apache-2.0; the Cantonese fork pinned in docker/Dockerfile), pynini (Apache-2.0),
+OpenCC (Apache-2.0), PyTorch (BSD-3-Clause), ONNX Runtime (MIT), FastAPI (MIT), diffusers (Apache-2.0), transformers (Apache-2.0).

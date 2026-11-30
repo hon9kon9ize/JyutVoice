@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# model files are downloaded (scripts/download_models.py), never committed
+onnx_models/
+pretrained_models/
+docker/.env
+playground/voices.local/
+*.wav
+!playground/voices/*.wav
+.release/
+# custom voices and consent recordings of an API run without Docker
+voice_store/

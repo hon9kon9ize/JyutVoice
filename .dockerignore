@@ -1,0 +1,9 @@
+# Build context of docker/Dockerfile: only what the API image runs. Weights are mounted at run time (docker/docker-compose.yml).
+*
+!api
+!jyutvoice
+!configs/onnx_infer.yaml
+!infer.py
+!playground/voices
+**/__pycache__
+**/*.pyc
