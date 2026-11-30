@@ -32,7 +32,7 @@ A Cantonese tongue twister read by JyutVoice (27 s): **[listen to the MP3](asset
 
 - **Small and fast:** a 13 M-parameter acoustic model takes the place of CosyVoice2's autoregressive language model (112 M parameters for the acoustic model, flow decoder, vocoder and speaker model together).
 - **Edge model, CPU only:** no GPU needed. About 450 MB of model files and 1.5-2 GB of RAM. On a 6-core desktop CPU (AMD Ryzen 5 5500, 6 threads, 10 decoder steps) it is faster than real time for sentences up to about 8 s (real-time factor typically 0.55-0.76) and about real time at 20 s (0.9-1.25).
-- **Hong Kong accent (冇譚仔口音).**
+- **Hong Kong accent.**
 - **Code mixing:** English words inside Cantonese sentences.
 - **SSML and Jyutping:** typed Jyutping as input, per-word pronunciation fixes (`<phoneme alphabet="jyutping">`), rate and volume (`<prosody>`), `<say-as>`, `<sub>`.
 - **Pause control:** `<break time="500ms"/>` puts a silence of that length where you want it.
