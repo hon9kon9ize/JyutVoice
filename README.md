@@ -133,6 +133,18 @@ python -m pytest tests -q          # about 700 tests, no model files needed
 
 ## Citations
 
+JyutVoice:
+
+<!-- arXiv placeholder: when the technical report is out, replace this entry with the report's -->
+```bibtex
+@misc{jyutvoice2026,
+  title        = {{JyutVoice}: {Cantonese} Text-to-Speech with {English} Code-Mixing},
+  author       = {{hon9kon9ize}},
+  howpublished = {\url{https://github.com/hon9kon9ize/JyutVoice}},
+  year         = {2026}
+}
+```
+
 CosyVoice 2 (flow decoder, vocoder and the features the acoustic model predicts):
 
 ```bibtex
