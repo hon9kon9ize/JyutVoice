@@ -117,6 +117,29 @@ print(" | ".join(words.split()))                          # 陳太 | 三點 | �
 print(jyutping_string(text_readings(words)))              # can4 taai2 saam1 dim2 jiu3 hoi1 meeting .
 ```
 
+The same readings are available over HTTP, with no audio, from the [API](#http-api-and-playground-docker):
+
+```bash
+curl -sS http://127.0.0.1:8000/v1/text/jyutping -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \
+  -d '{"input": "陳太3點要開meeting。"}'
+```
+
+```json
+{
+  "input": "陳太3點要開meeting。",
+  "normalized_text": "陳太 三點 要 開 meeting 。",
+  "jyutping": "can4 taai2 saam1 dim2 jiu3 hoi1 meeting .",
+  "tokens": [
+    {"text": "陳", "kind": "zh", "jyutping": "can4"},
+    {"text": "太", "kind": "zh", "jyutping": "taai2"},
+    {"text": "meeting", "kind": "en", "jyutping": null},
+    {"text": ".", "kind": "mark", "jyutping": null}
+  ]
+}
+```
+
+`tokens` is shortened here (one entry per character, English word and mark). English words have no Jyutping, because the model reads them in English. The `jyutping` line can be sent back as `input` of `/v1/audio/speech` to say exactly that, after you edit a reading. Details: [api/API.md](api/API.md#post-v1textjyutping).
+
 ## Known limits
 
 - **The reference clip sets pace and delivery, not only timbre.** The speaker vector of a clip carries how that clip was spoken: two clips of the same voice differ by up to about 10% in
