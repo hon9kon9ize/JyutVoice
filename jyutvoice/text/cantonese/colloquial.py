@@ -44,6 +44,8 @@ depends on context. This module corrects the cases below. Each fires only when t
 15. 蝕 "to lose (money), to lose out, to wear away": sit6 (蝕錢 蝕咗 蝕晒 好蝕 虧蝕), where ToJyutping reads the literary sik6. sik6 stays in the written words
     for erosion in LITERARY_SIK (侵蝕 腐蝕 蛀蝕 蝕刻) and for an eclipse (ECLIPSE: 日蝕 月全蝕, where the 日 / 月 does not end a time such as 今日 or 個月, and
     what only a loss can take, LOSS_NEXT, does not follow).
+16. 嗎, the question particle (你係學生嗎, 好嗎, 咁我哋仲可以返屋企嗎): maa5 (ToJyutping: maa1, the reading inside 嗎啡 "morphine"; pycantonese reads the character on its own
+    maa5). Every 嗎 is changed except one before 啡 (嗎啡, 嗎啡針), however the segmenter cuts it.
 """
 import re
 
@@ -298,6 +300,8 @@ def apply(words, per_word):
             flat[i] = "wui2"
         elif ch == "蝕" and cur == "sik6" and not _literary_sik(chars, i):
             flat[i] = "sit6"
+        elif ch == "嗎" and cur == "maa1" and n != "啡":  # the question particle (maa5); maa1 is the 嗎 of 嗎啡 "morphine"
+            flat[i] = "maa5"
         elif ch == "六" and cur == "luk1":  # ToJyutping's words 二六 / 四六 (so 二零二六年); 六 is luk6 in every dictionary and in speech
             flat[i] = "luk6"
         else:
