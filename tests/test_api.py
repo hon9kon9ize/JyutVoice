@@ -527,7 +527,7 @@ def test_root_and_health_need_no_key(client):
     assert health.status_code == 200
     assert health.json() == {
         "status": "healthy", "model_loaded": True, "device": "cpu", "decoder_backend": "torch", "precision": "fp32", "vocoder_precision": "fp32", "duration_model": "flow",
-        "prosody": True, "cached_prompts": 2, "version": "1.0.0",
+        "prosody": True, "compiled_decoder": False, "cached_prompts": 2, "version": "1.0.0",
     }  # fmt: skip
     client.fake.loaded = False
     assert client.get("/health").status_code == 503

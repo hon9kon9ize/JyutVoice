@@ -117,6 +117,7 @@ class HealthResponse(BaseModel):
     vocoder_precision: str = Field(default="fp32", description="Vocoder precision, as above")
     duration_model: Optional[str] = Field(default=None, description="flow (sampler) or regression")
     prosody: Optional[bool] = Field(default=None, description="Whether the exported model has ProsodyCFM")
+    compiled_decoder: bool = Field(default=False, description="Whether the flow decoder runs compiled as CUDA graphs (GPU servers, COMPILE_DECODER)")
     cached_prompts: int = Field(default=0, description="Voices in the prompt cache")
     version: str = Field(default="1.0.0")
 

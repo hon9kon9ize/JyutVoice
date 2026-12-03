@@ -632,7 +632,7 @@ def test_loss_readings_through_the_real_segmenter(sentence, expected):
     assert [t["jyutping"] for t in tokens if t["text"] == "蝕"] == expected
 
 
-# 嗎 (the question particle): maa5. ToJyutping reads it maa1, the reading inside 嗎啡 "morphine"; pycantonese gives maa5 for the character on its own (maintainer, 2026-12-01)
+# 嗎 (the question particle): maa3 (maintainer, 2026-12-03; was maa5). ToJyutping reads it maa1, the reading inside 嗎啡 "morphine"; pycantonese gives maa5 for the character on its own (maintainer, 2026-12-01)
 def every_maa(words):
     return [j for w, out in zip(words, corrected(words)) for c, j in zip(w, out) if c == "嗎"]
 
@@ -640,10 +640,10 @@ def every_maa(words):
 @pytest.mark.parametrize("words", [
     ["嗎"], ["好", "嗎"], ["好嗎"], ["係嗎"], ["你", "係", "學生", "嗎"], ["你", "食咗", "飯", "嗎"], ["咁", "我哋", "仲", "可以", "返", "屋企", "嗎"], ["嗎", "？"],
 ])
-def test_the_question_particle_is_maa5(words):
+def test_the_question_particle_is_maa3(words):
     if tojyutping(["嗎"])[0][0] != "maa1":
-        pytest.skip("this ToJyutping already reads 嗎 as maa5")
-    assert every_maa(words) == ["maa5"]
+        pytest.skip("this ToJyutping no longer reads 嗎 as maa1")
+    assert every_maa(words) == ["maa3"]
 
 
 @pytest.mark.parametrize("words", [["嗎啡"], ["嗎啡針"], ["注射", "嗎啡"], ["嗎", "啡"], ["好", "嗎", "啡"]])
@@ -652,16 +652,16 @@ def test_morphine_stays_maa1(words):
 
 
 def test_each_maa_of_a_clause_is_judged_on_its_own():
-    assert every_maa(["注射", "嗎啡", "好", "嗎"]) == ["maa1", "maa5"]
+    assert every_maa(["注射", "嗎啡", "好", "嗎"]) == ["maa1", "maa3"]
 
 
 def test_the_maa_rule_fires_only_on_the_reading_it_corrects():
-    assert colloquial.apply(["嗎"], [["maa3"]]) == [["maa3"]]
+    assert colloquial.apply(["嗎"], [["maa5"]]) == [["maa5"]]
     assert colloquial.apply(["馬"], [["maa5"]]) == [["maa5"]]
 
 
 @pytest.mark.parametrize("sentence, expected", [
-    ("你係學生嗎？", ["maa5"]), ("你食咗飯嗎？", ["maa5"]), ("咁我哋仲可以返屋企嗎？", ["maa5"]), ("好嗎。", ["maa5"]), ("你唔舒服嗎，我陪你去睇醫生。", ["maa5"]),
+    ("你係學生嗎？", ["maa3"]), ("你食咗飯嗎？", ["maa3"]), ("咁我哋仲可以返屋企嗎？", ["maa3"]), ("好嗎。", ["maa3"]), ("你唔舒服嗎，我陪你去睇醫生。", ["maa3"]),
     ("醫生打咗嗎啡。", ["maa1"]), ("佢對嗎啡上癮。", ["maa1"]),
 ])
 def test_maa_readings_through_the_real_segmenter(sentence, expected):

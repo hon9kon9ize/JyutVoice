@@ -38,6 +38,7 @@ from jyutvoice.text.jyutping_input import first_foreign_token, only_jyutping, sp
 from jyutvoice.text.jyutping_output import jyutping_string, text_readings
 from jyutvoice.text.ssml import MAX_RATE, MIN_RATE, Pause, Speech, is_ssml, parse_ssml, plain_text
 from jyutvoice.text.symbols import symbol_to_id
+from jyutvoice.utils.compiled_decoder import DEFAULT_BUCKETS, CompiledCFMDecoder
 from jyutvoice.utils.event_library import EventLibrary
 from jyutvoice.utils.onnx_infer import extract_spk_embedding, load_decoder_and_vocoder, prepare_text, synthesise_wave, to_16k_mono
 from jyutvoice.utils.onnx_synth import OnnxAcousticModel, load_session, text_tokens
@@ -140,6 +141,10 @@ class TTSService:
             self.acoustic.dp_kind, "yes" if self.acoustic.has_prosody else "no", self.acoustic.max_tokens, m.get("name"),
         )  # fmt: skip
         self.decoder, self.spk_affine, self.hift = load_decoder_and_vocoder(cfg.decoder_config, cfg.decoder_backend, cfg.pretrained_dir, self.device, threads=cfg.torch_threads)
+        self.compiled_decoder = self.device.type == "cuda" and cfg.decoder_backend == "torch" and cfg.compile_decoder
+        if self.compiled_decoder:
+            buckets = tuple(int(b) for b in cfg.compile_buckets.split(",") if b.strip()) or DEFAULT_BUCKETS
+            self.decoder = CompiledCFMDecoder(self.decoder, _DTYPES[cfg.precision], buckets=buckets)
         self.hift.audio_limit = _VOCODER_UNLIMITED  # `_level` limits and levels the audio instead, from its true level
         self.spk_model = load_session(os.path.join(cfg.pretrained_dir, "campplus.onnx"), threads=1)
         logger.info(
@@ -157,6 +162,9 @@ class TTSService:
         spk = torch.nn.functional.normalize(torch.randn(1, 192, generator=g), dim=1)
         with torch.no_grad():
             c = self.spk_affine(spk.to(self.device))
+        if self.compiled_decoder:
+            logger.info("compiling the flow decoder for %d length buckets (%s frames) ...", len(self.decoder.buckets), ",".join(map(str, self.decoder.buckets)))
+            logger.info("compiled flow decoder ready in %.1f s", self.decoder.warmup(c))
         plan = self._plan_text("你好，我係 JyutVoice。今日係2026年10月21日。", spk, c, self._defaults(), normalize=self.cfg.text_normalize)
         synthesise_wave(
             self.acoustic, self.decoder, self.hift, spk, c, plan.chunks[0].tokens, device=self.device, seed=0, n_timesteps=2, decoder_dtype=_DTYPES[self.cfg.precision],
@@ -172,7 +180,7 @@ class TTSService:
             cached = len(self._cache)
         return {
             "device": str(self.device), "decoder_backend": self.cfg.decoder_backend, "precision": self.cfg.precision, "vocoder_precision": self.cfg.vocoder_precision,
-            "duration_model": self.acoustic.dp_kind, "prosody": self.acoustic.has_prosody, "cached_prompts": cached,
+            "duration_model": self.acoustic.dp_kind, "prosody": self.acoustic.has_prosody, "compiled_decoder": getattr(self, "compiled_decoder", False), "cached_prompts": cached,
         }  # fmt: skip
 
     # ---- the reference voice ------------------------------------------------------------------------------------------------------------------------

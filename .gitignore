@@ -12,3 +12,4 @@ playground/voices.local/
 .release/
 # custom voices and consent recordings of an API run without Docker
 voice_store/
+.cache/
