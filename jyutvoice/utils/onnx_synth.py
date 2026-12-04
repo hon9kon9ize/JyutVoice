@@ -46,7 +46,7 @@ _NUCLEUS_VOWELS = frozenset({"a", "aa", "e", "eo", "i", "o", "oe", "u", "yu"})
 def e_nucleus_indices(x: np.ndarray, tone: np.ndarray, syllable_pos: np.ndarray) -> list:
     """Token positions of the nucleus of every syllable whose vowel is `e` and whose last sound is `ng` or `k` (zeng, seng, geng, ceng, leng, zek ...), from (T,) arrays of symbol
     ids, tones and syllable positions (blanks and punctuation have tone 0 and are skipped; a syllable starts where syllable_pos is 1). These are the syllables whose long [E:]
-    the duration sampler tends to shorten into the closer vowel: see `min_e_nucleus` of `OnnxAcousticModel.__call__`."""
+    the duration sampler tends to shorten into the closer vowel (docs/duration-prosody-review.md, section 7): see `min_e_nucleus` of `OnnxAcousticModel.__call__`."""
     from jyutvoice.text.symbols import symbols
 
     sy = [symbols[int(i)] for i in x]
@@ -173,6 +173,7 @@ class AcousticResult:
     counts: np.ndarray  # (T_text,) frames of every token
     logw: np.ndarray  # (1, 1, T_text) what the duration model predicted
     mu_y_mean: Optional[np.ndarray] = None  # the encoder's mean before ProsodyCFM (None without it)
+    enc_out: Optional[np.ndarray] = None  # (1, C, T_text) the text encoder's states (the contour head's input)
 
 
 class OnnxAcousticModel:
@@ -188,6 +189,7 @@ class OnnxAcousticModel:
         self.prosody = sess(m["prosody_model"]["file"]) if m.get("prosody_model") else None
         self.add_blank = m["add_blank"]
         self.max_tokens = m["max_tokens"]
+        self.word_pos_size = int(m.get("word_pos_size", 4))
         self.default_rounding = m["duration_model"]["rounding"]
         self._punct_ids = punctuation_ids()
         self._rng = np.random.default_rng()
@@ -213,6 +215,8 @@ class OnnxAcousticModel:
         prosody_strength: float = 0.75,
         use_prosody: bool = True,
         min_e_nucleus: int = 0,
+        max_pause_frames: int = 0,
+        max_edge_frames: int = 0,
         english_length_scale: float = 1.0,
         seed: Optional[int] = None,
         randn: Optional[Callable[[tuple], np.ndarray]] = None,
@@ -243,6 +247,11 @@ class OnnxAcousticModel:
         if randn is None:
             randn = lambda shape: self._rng.standard_normal(shape, dtype=np.float32)  # noqa: E731
         spk_embed = np.ascontiguousarray(spk_embed, dtype=np.float32)
+        if self.word_pos_size < 5:
+            # Older 4-tag models (Set C/D) map single-char words (4=S) and punctuation (0) to Begin (1).
+            wp = np.where(word_pos == 4, 1, word_pos)
+            is_punct = np.isin(x, np.asarray(self._punct_ids, dtype=x.dtype))
+            word_pos = np.where(is_punct & (wp == 0), 1, wp)
         ints = {
             "x": x, "x_lengths": np.array([x.shape[1]]), "lang": lang, "tone": tone, "word_pos": word_pos, "syllable_pos": syllable_pos,
         }  # fmt: skip
@@ -263,12 +272,21 @@ class OnnxAcousticModel:
                 w = np.array(w, copy=True)
                 w[..., idx] = np.maximum(w[..., idx], np.float32(min_e_nucleus))
         counts, _ = frame_counts(w, length_scale, english_token_scale(x[0], lang[0], english_length_scale))
+        if max_pause_frames > 0:
+            pm = pause_token_mask(x[0], self._punct_ids, self.add_blank)
+            counts = np.where(pm, np.minimum(counts, max_pause_frames), counts)
+        if max_edge_frames > 0:
+            nz = np.flatnonzero(x[0] != 0)
+            if len(nz):
+                counts = counts.copy()
+                counts[: nz[0]] = np.minimum(counts[: nz[0]], max_edge_frames)
+                counts[nz[-1] + 1 :] = np.minimum(counts[nz[-1] + 1 :], max_edge_frames)
         if counts.sum() == 0:
             raise ValueError("the sentence has no frames: empty text?")
 
         mu_y = expand_frames(mu_x, counts)
         if self.prosody is None or not use_prosody or prosody_strength <= 0.0:
-            return AcousticResult(mu_y, counts, logw)
+            return AcousticResult(mu_y, counts, logw, enc_out=enc_out)
         h_text_y = expand_frames(enc_out, counts)
         tau, dur = phone_position(counts)
         y_mask = np.ones((1, 1, mu_y.shape[-1]), dtype=np.float32)
@@ -278,4 +296,4 @@ class OnnxAcousticModel:
         )[0]  # fmt: skip
         if prosody_strength < 1.0:
             out = mu_y * np.float32(1.0 - prosody_strength) + out * np.float32(prosody_strength)
-        return AcousticResult(out, counts, logw, mu_y_mean=mu_y)
+        return AcousticResult(out, counts, logw, mu_y_mean=mu_y, enc_out=enc_out)

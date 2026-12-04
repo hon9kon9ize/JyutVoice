@@ -2,9 +2,9 @@
 #     docker compose -f docker/docker-compose.gpu.yml up -d --build
 # It reads the same docker/.env as the CPU file (API_KEY, ONNX_MODELS_DIR, ...), and is a separate container (jyutvoice-api-gpu, GPU_API_PORT, default 8002) in its own
 # compose project, so it can run beside the CPU one. Set PRECISION=fp32 for the unrounded flow decoder, VOCODER_PRECISION=bf16 to run HiFT in bf16 too.
-# The flow decoder runs compiled as CUDA graphs (COMPILE_DECODER, jyutvoice/utils/compiled_decoder.py): every length bucket compiles at start (about 13 minutes on an RTX 3090 the
-# first time, 3-4 minutes with the kept cache). The cache is kept in COMPILE_CACHE_DIR (default ../.cache/compile-gpu): create it as the user that owns the repo (uid 1000, the
-# container's `app`) before the first start, or Docker creates it as root and the cache cannot be written.
+# The CFM flow decoder runs compiled as CUDA graphs (COMPILE_DECODER, jyutvoice/utils/compiled_decoder.py): every length bucket compiles at start (about 6 minutes on an RTX 3090 the
+# first time). The compile cache is kept in COMPILE_CACHE_DIR (default ../.cache/compile-gpu): create it as the user that owns the repo (uid 1000, the container's `app`) before
+# the first start, or Docker creates it as root and the cache cannot be written.
 name: jyutvoice-gpu
 
 services:
@@ -35,7 +35,13 @@ services:
       TORCH_NUM_THREADS: "${TORCH_NUM_THREADS:-0}"
       ONNX_NUM_THREADS: "${ONNX_NUM_THREADS:-2}"
       FLOW_STEPS: "${FLOW_STEPS:-10}"
-      LENGTH_SCALE: "${LENGTH_SCALE:-1.15}"
+      DP_PAUSE_TEMPERATURE: "${DP_PAUSE_TEMPERATURE:-0.3}"
+      MAX_PAUSE_FRAMES: "${MAX_PAUSE_FRAMES:-0}"
+      MAX_EDGE_FRAMES: "${MAX_EDGE_FRAMES:-0}"
+      # The distilled fast decoder (request field `decoder: fast`): used when flow_student.pt is in pretrained_models; DECODER=fast makes it the default
+      DECODER: "${DECODER:-cfm}"
+      FAST_FLOW_STEPS: "${FAST_FLOW_STEPS:-2}"
+      LENGTH_SCALE: "${LENGTH_SCALE:-1.1}"
       NORMALIZE_LOUDNESS: "${NORMALIZE_LOUDNESS:-true}"
       TRIM_EDGES: "${TRIM_EDGES:-true}"
       OUTPUT_LEVEL_DBFS: "${OUTPUT_LEVEL_DBFS:--20}"
@@ -45,20 +51,12 @@ services:
       MAX_TOTAL_BREAK_SECONDS: "${MAX_TOTAL_BREAK_SECONDS:-60}"
       PROMPT_CACHE_SIZE: "${PROMPT_CACHE_SIZE:-64}"
       WARMUP: "${WARMUP:-true}"
-      # Voices by name. Empty VOICES_DIRS: playground/voices and playground/voices.local (mounted below)
-      VOICES_DIRS: "${VOICES_DIRS:-}"
-      REQUIRE_VOICE_CONSENT: "${REQUIRE_VOICE_CONSENT:-false}"
-      MAX_CUSTOM_VOICES: "${MAX_CUSTOM_VOICES:-1000}"
     ports:
       - "${GPU_API_BIND_HOST:-127.0.0.1}:${GPU_API_PORT:-8002}:8000"
     volumes:
       - ${ONNX_MODELS_DIR:-../onnx_models}:/app/onnx_models:ro
       - ${PRETRAINED_MODELS_DIR:-../pretrained_models}:/app/pretrained_models:ro
       - ${COMPILE_CACHE_DIR:-../.cache/compile-gpu}:/cache
-      # preset voices of this checkout (voices/, and your own in voices.local/)
-      - ../playground:/app/playground:ro
-      # custom voices and consent recordings: kept across rebuilds (`docker compose down -v` deletes them)
-      - voice-store:/app/voice_store
     deploy:
       resources:
         reservations:
@@ -72,6 +70,3 @@ services:
       timeout: 10s
       retries: 3
       start_period: 900s  # the decoder compiles every length bucket before the server answers
-
-volumes:
-  voice-store:
